@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calorific Value — Fuel Energy Explorer</title>
+<style>
+:root{
+  --bg:#07111f; --panel:#0d1b2e; --panel2:#10243c; --text:#edf5ff; --muted:#a9bbcf;
+  --accent:#55c2ff; --accent2:#7cf0c2; --line:#1d3854; --warning:#ffd166;
+}
+*{box-sizing:border-box;scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 20% 0%,#12304d 0,#07111f 38%,#050b14 100%);
+font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);line-height:1.65}
+a{color:inherit;text-decoration:none}
+.container{width:min(1180px,92%);margin:auto}
+nav{position:sticky;top:0;z-index:10;background:rgba(5,11,20,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.navin{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.logo{font-weight:800;letter-spacing:.4px}.logo span{color:var(--accent)}
+.navlinks{display:flex;gap:20px;color:var(--muted);font-size:.92rem}
+.navlinks a:hover{color:white}
+.hero{padding:78px 0 58px;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+.eyebrow{display:inline-block;color:var(--accent2);font-size:.82rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:clamp(2.5rem,6vw,5rem);line-height:1.02;margin:14px 0 20px;letter-spacing:-2px}
+h1 span{color:var(--accent)}
+.hero p{font-size:1.08rem;color:var(--muted);max-width:720px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-weight:700}
+.btn.primary{background:linear-gradient(135deg,#55c2ff,#6ce7c1);color:#03111c;border:0}
+.energy-orb{min-height:330px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(145deg,#0f2943,#091524);
+display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;box-shadow:0 20px 70px #0005}
+.energy-orb:before,.energy-orb:after{content:"";position:absolute;border-radius:50%;border:1px solid #55c2ff44}
+.energy-orb:before{width:240px;height:240px}.energy-orb:after{width:150px;height:150px}
+.orbtext{text-align:center;z-index:1}.orbtext b{font-size:4rem;display:block;color:var(--accent)}
+section{padding:65px 0}
+.sectionhead{max-width:760px;margin-bottom:28px}
+.sectionhead h2{font-size:2rem;margin:0 0 8px}.sectionhead p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:linear-gradient(160deg,#0d1b2e,#0a1625);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card h3{margin-top:0}.card p,.card li{color:var(--muted)}
+.formula{font-size:1.25rem;font-weight:800;background:#06101c;border:1px dashed #2e5979;border-radius:12px;padding:18px;text-align:center;margin:16px 0}
+.tag{display:inline-block;padding:4px 9px;border-radius:999px;background:#15314b;color:#8dd8ff;font-size:.76rem;font-weight:800}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:16px}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{padding:13px 15px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:#cfe5f8;background:#0e2034}td{color:var(--muted)}
+.highlight{color:var(--accent2);font-weight:800}
+.chartbox{padding:22px;border:1px solid var(--line);border-radius:18px;background:#091625}
+.bars{display:flex;flex-direction:column;gap:13px;margin-top:20px}
+.barrow{display:grid;grid-template-columns:130px 1fr 80px;gap:12px;align-items:center}
+.barname{font-weight:700}.track{height:20px;background:#12263a;border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#55c2ff,#7cf0c2);width:0;transition:width 1s}
+.value{text-align:right;color:var(--accent2);font-weight:800}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+label{display:block;color:#c9d8e6;font-weight:700;margin-bottom:7px}
+input,select{width:100%;padding:13px 14px;background:#071320;border:1px solid var(--line);border-radius:11px;color:white;font:inherit}
+.result{margin-top:18px;padding:20px;border-radius:14px;background:#071522;border:1px solid #24506d}
+.result strong{font-size:2rem;color:var(--accent2)}
+.steps{counter-reset:step;display:grid;gap:13px}
+.step{counter-increment:step;display:flex;gap:15px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#0a1726}
+.step:before{content:counter(step);flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#163b57;color:var(--accent);font-weight:900}
+.note{border-left:4px solid var(--warning);padding:14px 17px;background:#17180f;color:#d9d4b8;border-radius:0 12px 12px 0}
+footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-size:.9rem}
+@media(max-width:850px){.hero{grid-template-columns:1fr}.grid,.calc{grid-template-columns:1fr}.navlinks{display:none}.barrow{grid-template-columns:95px 1fr 65px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="container navin">
+    <div class="logo">CALORIFIC<span>VALUE</span></div>
+    <div class="navlinks">
+      <a href="#basics">Basics</a><a href="#types">Types</a><a href="#measurement">Measurement</a>
+      <a href="#graph">Graph</a><a href="#calculator">Calculator</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero container">
+  <div>
+    <span class="eyebrow">Fuel science • Energy • Thermochemistry</span>
+    <h1>How much <span>energy</span> is inside a fuel?</h1>
+    <p>Explore calorific value — the amount of heat released when a specified quantity of fuel burns completely. Learn the units, formulas, laboratory methods, fuel comparisons and why engineers care about it.</p>
+    <div class="ctas"><a class="btn primary" href="#graph">Explore fuel graph ↓</a><a class="btn" href="#calculator">Try calculator</a></div>
+  </div>
+  <div class="energy-orb"><div class="orbtext"><b>CV</b><span>Heat released per unit quantity</span></div></div>
+</header>
+
+<main>
+<section id="basics">
+<div class="container">
+  <div class="sectionhead"><span class="tag">01 • FOUNDATION</span><h2>What is calorific value?</h2>
+  <p>Calorific value (CV) is the heat energy released by the complete combustion of a unit amount of fuel under specified conditions.</p></div>
+  <div class="grid">
+    <article class="card"><h3>For solid & liquid fuels</h3><p>Usually expressed per unit mass.</p><div class="formula">CV = Heat released ÷ Mass of fuel</div><p>Common units: <b>MJ/kg</b> and <b>kcal/kg</b>.</p></article>
+    <article class="card"><h3>For gaseous fuels</h3><p>Usually expressed per unit volume at a stated reference condition.</p><div class="formula">CV = Heat released ÷ Volume of gas</div><p>Common units: <b>MJ/m³</b> or <b>kJ/m³</b>.</p></article>
+    <article class="card"><h3>Higher means more energy</h3><p>If two fuels have the same mass, the fuel with the greater CV can release more heat on complete combustion.</p><p class="highlight">CV is an energy-density measure of a fuel.</p></article>
+  </div>
+</div>
+</section>
+
+<section id="types">
+<div class="container">
+  <div class="sectionhead"><span class="tag">02 • TWO DEFINITIONS</span><h2>GCV vs NCV</h2><p>The main difference is what happens to the water formed during combustion.</p></div>
+  <div class="grid">
+    <article class="card"><h3>Higher / Gross Calorific Value (GCV)</h3><p>Also called <b>HHV</b>. It includes the heat recovered when the water vapour formed during combustion is condensed back to liquid water.</p></article>
+    <article class="card"><h3>Lower / Net Calorific Value (NCV)</h3><p>Also called <b>LHV</b>. It assumes the water remains as vapour, so its latent heat is not recovered.</p></article>
+    <article class="card"><h3>Relationship</h3><p>For a fuel containing hydrogen, NCV is generally lower than GCV because vaporising the formed water carries away energy.</p><div class="formula">NCV &lt; GCV</div></article>
+  </div>
+  <div class="note" style="margin-top:20px">Important: GCV/NCV values depend on fuel composition, moisture, test standard and reference conditions. Published values should be treated as representative rather than universal constants.</div>
+</div>
+</section>
+
+<section id="measurement">
+<div class="container">
+  <div class="sectionhead"><span class="tag">03 • LABORATORY DETERMINATION</span><h2>How is calorific value determined?</h2><p>A calorimeter measures the heat released by a known amount of fuel and relates it to the temperature rise of a known heat-absorbing system.</p></div>
+  <div class="steps">
+    <div class="step"><div><b>Prepare a known sample</b><br><span style="color:var(--muted)">A measured mass of solid/liquid fuel is placed in the combustion chamber.</span></div></div>
+    <div class="step"><div><b>Burn the fuel completely</b><br><span style="color:var(--muted)">Oxygen is supplied so the sample undergoes controlled, complete combustion.</span></div></div>
+    <div class="step"><div><b>Measure temperature rise</b><br><span style="color:var(--muted)">The heat released is transferred to a known mass of water plus the calorimeter system.</span></div></div>
+    <div class="step"><div><b>Apply the heat balance</b><br><span style="color:var(--muted)">The measured heat gain is divided by the mass of fuel burned, with required corrections applied.</span></div></div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>Bomb calorimeter — common method for solid & liquid fuels</h3>
+    <p>In a bomb calorimeter, the fuel burns in a sealed, oxygen-filled vessel immersed in a known water system. The observed temperature rise is used to calculate the heat released. In real laboratory work, the calorimeter is calibrated and corrections are applied according to the relevant standard.</p>
+    <div class="formula">q ≈ (Water equivalent × ΔT + required corrections)</div>
+  </div>
+</div>
+</section>
+
+<section id="graph">
+<div class="container">
+  <div class="sectionhead"><span class="tag">04 • COMPARISON</span><h2>Calorific value of common fuels</h2>
+  <p>Representative values shown as <b>MJ/kg</b>. Actual values vary with composition, moisture and grade.</p></div>
+  <div class="chartbox">
+    <div id="bars" class="bars"></div>
+  </div>
+  <div class="tablewrap" style="margin-top:20px">
+  <table>
+    <thead><tr><th>Fuel</th><th>Representative CV</th><th>Typical form</th><th>Why it matters</th></tr></thead>
+    <tbody id="fuelTable"></tbody>
+  </table></div>
+</div>
+</section>
+
+<section id="calculator">
+<div class="container">
+  <div class="sectionhead"><span class="tag">05 • INTERACTIVE</span><h2>Calorific value calculator</h2><p>Enter the heat released and the quantity of fuel used. The calculator gives the specific energy of the fuel.</p></div>
+  <div class="card calc">
+    <div>
+      <label for="heat">Heat released</label>
+      <input id="heat" type="number" min="0" step="any" placeholder="e.g. 450">
+    </div>
+    <div>
+      <label for="heatUnit">Heat unit</label>
+      <select id="heatUnit"><option value="kJ">kJ</option><option value="MJ">MJ</option></select>
+    </div>
+    <div>
+      <label for="qty">Fuel quantity</label>
+      <input id="qty" type="number" min="0" step="any" placeholder="e.g. 0.01">
+    </div>
+    <div>
+      <label for="qtyUnit">Quantity unit</label>
+      <select id="qtyUnit"><option value="kg">kg</option><option value="g">g</option></select>
+    </div>
+  </div>
+  <div class="result"><div>Calculated calorific value</div><strong id="result">—</strong><div id="result2" style="color:var(--muted);margin-top:4px">Enter positive values above.</div></div>
+</div>
+</section>
+
+<section>
+<div class="container">
+  <div class="sectionhead"><span class="tag">06 • WHY IT MATTERS</span><h2>Importance of calorific value</h2></div>
+  <div class="grid">
+    <article class="card"><h3>⚙️ Fuel selection</h3><p>Engineers can compare fuels by the energy available per unit mass or volume.</p></article>
+    <article class="card"><h3>🏭 Boiler & power systems</h3><p>CV helps estimate fuel requirements, thermal input and overall energy performance.</p></article>
+    <article class="card"><h3>🚗 Transport</h3><p>Energy content influences how much chemical fuel is required to supply a given amount of useful energy.</p></article>
+    <article class="card"><h3>💰 Economics</h3><p>Fuel cost can be compared more meaningfully when price is related to energy delivered rather than only price per kilogram or litre.</p></article>
+    <article class="card"><h3>🌱 Efficiency</h3><p>CV provides an input-energy basis for calculating thermal efficiency and comparing technologies.</p></article>
+    <article class="card"><h3>🧪 Fuel quality</h3><p>Moisture, composition and impurities can change the effective energy available from a fuel.</p></article>
+  </div>
+</div>
+</section>
+
+<section>
+<div class="container">
+  <div class="sectionhead"><span class="tag">07 • KEY IDEAS</span><h2>Calorific value is not the same as efficiency</h2></div>
+  <div class="grid">
+    <article class="card"><h3>Calorific value</h3><p>How much chemical heat energy a fuel can release under specified conditions.</p></article>
+    <article class="card"><h3>Thermal efficiency</h3><p>How much of that released energy is converted into the desired useful output.</p></article>
+    <article class="card"><h3>Useful energy</h3><div class="formula">Useful output = Fuel energy input × Efficiency</div><p>A high-CV fuel can still be used inefficiently.</p></article>
+  </div>
+</div>
+</section>
+</main>
+
+<footer><div class="container">Calorific Value Explorer • Educational reference • Values in the comparison graph are representative and should not replace laboratory measurements or a fuel standard.</div></footer>
+
+<script>
+const fuels=[
+ {name:"Hydrogen",cv:120,form:"Gas",why:"Extremely high energy per unit mass."},
+ {name:"Natural gas",cv:50,form:"Gas",why:"High-energy gaseous fuel; composition varies."},
+ {name:"LPG",cv:47,form:"Gas/liquefied",why:"High energy density among common fuels."},
+ {name:"Petrol",cv:46,form:"Liquid",why:"High energy content for transport fuels."},
+ {name:"Diesel",cv:45.5,form:"Liquid",why:"High energy content and widely used in compression ignition."},
+ {name:"Coal",cv:25,form:"Solid",why:"Strongly dependent on coal rank, ash and moisture."},
+ {name:"Wood",cv:18,form:"Solid",why:"Moisture content can greatly affect usable energy."}
+];
+const max=Math.max(...fuels.map(f=>f.cv));
+const bars=document.getElementById("bars"), table=document.getElementById("fuelTable");
+fuels.forEach(f=>{
+  const row=document.createElement("div"); row.className="barrow";
+  row.innerHTML=`<div class="barname">${f.name}</div><div class="track"><div class="fill" style="width:${(f.cv/max*100).toFixed(1)}%"></div></div><div class="value">${f.cv} MJ/kg</div>`;
+  bars.appendChild(row);
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td><b>${f.name}</b></td><td class="highlight">${f.cv} MJ/kg*</td><td>${f.form}</td><td>${f.why}</td>`;
+  table.appendChild(tr);
+});
+function calc(){
+ const heat=parseFloat(document.getElementById("heat").value);
+ const qty=parseFloat(document.getElementById("qty").value);
+ if(!(heat>0&&qty>0)){document.getElementById("result").textContent="—";document.getElementById("result2").textContent="Enter positive values above.";return}
+ let h=heat*(document.getElementById("heatUnit").value==="kJ"?1:1000);
+ let q=qty*(document.getElementById("qtyUnit").value==="g"?0.001:1);
+ let cv=h/q;
+ document.getElementById("result").textContent=cv.toFixed(2)+" kJ/kg";
+ document.getElementById("result2").textContent=(cv/1000).toFixed(4)+" MJ/kg  •  "+(cv*0.239006).toFixed(1)+" kcal/kg";
+}
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",calc));
+</script>
+</body>
+</html>
